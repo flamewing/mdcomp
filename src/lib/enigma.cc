@@ -136,17 +136,17 @@ public:
 
         eni_ibitstream bits(input);
 
-        auto const read_count = [&]() noexcept -> ptrdiff_t {
+        auto const read_count = [&]() -> ptrdiff_t {
             return bits.read(4) + 1;
         };
 
-        auto const read_value = [&]() noexcept -> uint16_t {
+        auto const read_value = [&]() -> uint16_t {
             uint16_t const flags = read_mask(bits);
             uint16_t const outv  = bits.read(packet_length);
             return outv | flags;
         };
 
-        auto const make_generator = [&](int16_t delta) noexcept {
+        auto const make_generator = [&](int16_t delta) {
             return [delta, value = read_value()]() mutable noexcept {
                 auto const current = std::bit_cast<int16_t>(value);
                 value += delta;

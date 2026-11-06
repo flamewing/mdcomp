@@ -59,9 +59,17 @@ namespace utils {
             throw std::invalid_argument("Rounding factor must be positive");
         }
         auto const remainder = amount % multiple;
-        auto const delta     = remainder == 0  ? result_t{0}
-                               : remainder < 0 ? -remainder
-                                               : multiple - remainder;
+        auto const delta     = [&]() {
+            if (remainder == 0) {
+                return result_t{0};
+            }
+            if constexpr (std::signed_integral<result_t>) {
+                if (remainder < 0) {
+                    return -remainder;
+                }
+            }
+            return multiple - remainder;
+        }();
         if constexpr (std::integral<result_t>) {
             if (amount > std::numeric_limits<result_t>::max() - delta) {
                 throw std::overflow_error("Rounded size is not representable");

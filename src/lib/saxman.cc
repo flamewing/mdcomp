@@ -118,7 +118,7 @@ struct saxman_adaptor {
     // match.
     static bool extra_matches(
             std::span<stream_t const> data, size_t const base_node, size_t const ubound,
-            size_t const lbound, std::vector<adj_list_node>& matches) noexcept {
+            size_t const lbound, std::vector<adj_list_node>& matches) {
         using match_t = adj_list_node::dictionary_info;
         ignore_unused_variable_warning(lbound);
         // Can't encode zero match after this point.

@@ -15,7 +15,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "mdcomp/forge_span.hh"
 #include "mdcomp/options_lib.hh"
 #include "mdcomp/rocket.hh"
 
@@ -47,5 +46,5 @@ struct options_t {
 };
 
 int main(int argc, char* argv[]) {
-    return auto_compressor_decompressor(options_t(unsafe_forge_span(argv, argc)));
+    return auto_compressor_decompressor<options_t>(argc, argv);
 }

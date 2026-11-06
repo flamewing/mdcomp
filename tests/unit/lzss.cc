@@ -6,6 +6,7 @@
 
 #include <array>
 #include <list>
+#include <new>
 #include <sstream>
 #include <stdexcept>
 #include <vector>
@@ -88,11 +89,21 @@ namespace {
 
         static bool extra_matches(
                 std::span<uint8_t const> data, size_t position, size_t upper, size_t,
-                std::vector<adj_list_node>& matches) noexcept {
+                std::vector<adj_list_node>& matches) {
             matches.emplace_back(
                     position, data.subspan(position, upper - position),
                     edge_type::symbolwise);
             return false;    // Retain this edge and also search the dictionary.
+        }
+    };
+
+    struct throwing_match_adaptor : adaptor<> {
+        using adj_list_node = lzss::adj_list_node<throwing_match_adaptor>;
+
+        static bool extra_matches(
+                std::span<uint8_t const>, size_t, size_t, size_t,
+                std::vector<adj_list_node>&) {
+            throw std::bad_alloc();
         }
     };
 
@@ -130,6 +141,14 @@ TEST_CASE("LZSS retains supplemental edges alongside dictionary matches", "[lzss
     CHECK(matches[1].get_length() == 2);
     window.find_matches(matches);
     CHECK(matches.size() == 2);    // Previous-call results must still be cleared.
+}
+
+TEST_CASE("LZSS propagates supplemental match allocation failures", "[lzss]") {
+    std::array<uint8_t, 3> const                 data{7, 7, 7};
+    lzss::sliding_window<throwing_match_adaptor> window(
+            data, 8, 2, 3, adaptor<>::edge_type::dictionary);
+    std::vector<throwing_match_adaptor::adj_list_node> matches;
+    CHECK_THROWS_AS(window.find_matches(matches), std::bad_alloc);
 }
 
 TEST_CASE("LZSS owns packed literals without a second allocation", "[lzss]") {

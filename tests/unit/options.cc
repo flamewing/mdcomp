@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <limits>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 namespace {
@@ -38,7 +39,32 @@ namespace {
         using format_t = format;
         bool print_end = false;
     };
+
+    struct cli_options : options {
+        explicit cli_options(std::span<char*> args) : arguments(args) {}
+
+        constexpr static std::array long_options{option_t{}};
+        constexpr static auto       short_options = make_short_options<long_options>();
+        std::filesystem::path       program;
+        std::span<char*>            arguments;
+        std::span<char*>            positional;
+        std::streamsize             pointer = 0;
+        bool                        extract = false;
+    };
+
+    struct throwing_cli_options : cli_options {
+        explicit throwing_cli_options(std::span<char*> args) : cli_options(args) {
+            throw std::runtime_error("options construction failed");
+        }
+    };
 }    // namespace
+
+TEST_CASE("CLI catches argument and options construction failures", "[options]") {
+    CHECK(auto_compressor_decompressor<cli_options>(-1, nullptr) == -1);
+    CHECK(auto_compressor_decompressor<throwing_cli_options>(0, nullptr) == -1);
+    // Parser errors retain their existing integer exit status.
+    CHECK(auto_compressor_decompressor<cli_options>(0, nullptr) == 1);
+}
 
 TEST_CASE(
         "Option integers accept signed minima and reject invalid magnitudes",

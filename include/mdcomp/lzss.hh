@@ -393,12 +393,7 @@ namespace lzss {
 #endif
 
     private:
-        [[nodiscard]] bool find_extra_matches(match_vector& matches) const noexcept {
-            static_assert(
-                    noexcept(Adaptor::extra_matches(
-                            data, base_node, upper_bound, lower_bound,
-                            std::declval<match_vector&>())),
-                    "Adaptor::extra_matches() is not noexcept");
+        [[nodiscard]] bool find_extra_matches(match_vector& matches) const {
             // This is what we produce.
             matches.clear();
             // Get extra dictionary matches dependent on specific encoder.
@@ -692,7 +687,6 @@ namespace lzss {
             { T::edge_size(edge) } -> std::same_as<size_t>;
             noexcept(T::desc_bits(type));
             noexcept(T::edge_weight(type, value));
-            noexcept(T::extra_matches(data, value, value, value, vnodes));
         };
     };
 

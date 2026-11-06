@@ -11,6 +11,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 TEMPLATE_TEST_CASE(
@@ -41,6 +42,23 @@ TEMPLATE_TEST_CASE(
             REQUIRE(TestType::decode(compressed, output));
             CHECK(output.str() == bytes);
         }
+    }
+}
+
+TEST_CASE(
+        "Enigma propagates invalid packet widths through value generators",
+        "[codec][enigma][negative]") {
+    // A 17-bit literal exceeds Enigma's 16-bit bitstream word. Each packet
+    // requests one value: repeat, increment, decrement, and inline literals.
+    for (unsigned packet : {0x80U, 0xa0U, 0xc0U, 0xe0U}) {
+        CAPTURE(packet);
+        std::string bytes("\x11\0\0\0\0\0", 6);
+        bytes.push_back(static_cast<char>(packet));
+        bytes.push_back('\0');
+        std::istringstream input(bytes);
+        std::ostringstream output;
+        CHECK_THROWS_AS(enigma::decode(input, output), std::out_of_range);
+        CHECK(output.str().empty());
     }
 }
 

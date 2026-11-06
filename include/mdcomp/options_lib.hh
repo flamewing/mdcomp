@@ -18,6 +18,8 @@
 #ifndef LIB_OPTIONS_LIB_HH
 #define LIB_OPTIONS_LIB_HH
 
+#include "mdcomp/forge_span.hh"
+
 #include <getopt.h>
 
 #include <array>
@@ -677,6 +679,18 @@ inline int auto_compressor_decompressor(options_t options) {
         }
 
         return optionlib::encode_file(infile, outfile, options);
+    } catch (int error) {
+        return error;
+    } catch (...) {
+        return -1;
+    }
+}
+
+// Include argument and options construction in the CLI exception boundary.
+template <typename options_t>
+inline int auto_compressor_decompressor(int argc, char* argv[]) {
+    try {
+        return auto_compressor_decompressor(options_t(unsafe_forge_span(argv, argc)));
     } catch (int error) {
         return error;
     } catch (...) {

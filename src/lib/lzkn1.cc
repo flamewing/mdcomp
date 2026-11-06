@@ -123,7 +123,7 @@ struct lzkn1_adaptor {
     // lzkn1 finds no additional matches over normal LZSS.
     static bool extra_matches(
             std::span<stream_t const> data, size_t const base_node, size_t const ubound,
-            size_t const lbound, std::vector<adj_list_node>& matches) noexcept {
+            size_t const lbound, std::vector<adj_list_node>& matches) {
         ignore_unused_variable_warning(ubound, lbound);
         // Add packed symbolwise matches.
         size_t const end = std::min(data.size() - base_node, size_t{71});
