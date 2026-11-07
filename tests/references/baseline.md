@@ -1,5 +1,9 @@
 # Local stream-based baseline review
 
+Current status, reconciled on 2026-11-07: the initial stream-based baseline is complete. All nine CI workflows pass at `1d9f2104e65c291020367958b21807215284c19d`; the [remote qualification record](../../.github/CI.md#baseline-gate-closed) links the runs. The buffer refactor is unblocked, and codec implementation retains its buffer prerequisites. The current normal suite has 126 entries (44 utility, 81 codec/fixture, and one installed-package case); assembly adds eight groups, while optional stress and binary comparison each add one. Configurations without 128-bit support may discover fewer utility cases.
+
+## Historical local qualification
+
 Reviewed on 2026-10-27 at production/test commit `89317c1` before the buffer refactor. No buffer API migration has started. The evidence below qualifies the declared initial corpus and configuration matrix; it does not claim all legal token-parameter combinations, optimal compression, undocumented deployment history, or real-hardware correctness.
 
 | Local configuration | Full CTest result | Included checks |
@@ -9,7 +13,7 @@ Reviewed on 2026-10-27 at production/test commit `89317c1` before the buffer ref
 | Windows MSVC 19.44, Release/VS 2022 | 135/135 | Same matrix plus published-binary comparison |
 | Ubuntu/WSL GCC 15.2, Debug/Ninja, ASan/UBSan | 134/134 | Same matrix, instrumented C++ and emulator cores |
 
-The ordinary suite has 125 entries: 43 utility, 81 codec/fixture, and one installed-package case. Assembly adds eight groups; optional stress adds one case. All existing `static_assert`s compile alongside runtime checks. Normal fixture verification requires neither network access nor Python. Imported original-derived decoder sources are an explicit maintenance step and remain outside source control.
+At that checkpoint, the ordinary suite had 125 entries: 43 utility, 81 codec/fixture, and one installed-package case. Assembly added eight groups; optional stress added one case. All existing `static_assert`s compile alongside runtime checks. Normal fixture verification requires neither network access nor Python. Imported original-derived decoder sources are an explicit maintenance step and remain outside source control.
 
 ## Encoder and oracle matrix
 
@@ -52,9 +56,11 @@ Header-limit tests also fixed truncated length fields in LZKN1, Rocket, framed S
 
 Known external defects remain in the [format verdicts](format-verdicts.md) and reference reports. Original KENS failures, KENSSharp Saxman failures, target-specific Saxman differences, and ClownLZSS full-block reference timeouts are not accepted as expected successful fixtures. The Musashi/MSVC compiler report remains queued for later, with its tested generator-only workaround intact.
 
-The remaining baseline gate is observation of passing remote CI across the configured platforms. The first remote results and fixes are recorded below; MinGW, Linux, and macOS still need successful reruns. This session has not pushed commits. The buffer refactor remains blocked until that gate is confirmed. Checked-memory prepare/commit failures, alignment negotiation, owned/mapped resizing, stream/buffer equivalence, and allocation-free constexpr LZSS inverses depend on the future buffer implementation. Exhaustive token-parameter sweeps, automatic failure shrinking, named downstream deployment research, and real-hardware confirmation remain explicit further work. They are not silently included in the initial declared coverage claim.
+Passing remote CI across the configured platforms has now closed the baseline gate; the first failures below are retained as historical evidence, and the [completed expanded matrix](../../.github/CI.md#baseline-gate-closed) confirms the fixes. Checked-memory prepare/commit failures, alignment negotiation, owned/mapped resizing, stream/buffer equivalence, and allocation-free constexpr LZSS inverses depend on the future buffer implementation. Exhaustive token-parameter sweeps, automatic failure shrinking, automated fixture-license enforcement, documentation-example hooks, named downstream deployment research, and real-hardware confirmation remain explicit further work. They are not included in the initial declared coverage claim.
 
 ## First remote CI results
+
+This section preserves the initial failures and local fixes. Its pending-rerun statements describe that checkpoint and are superseded by the completed remote qualification linked above.
 
 The first pushed baseline, `ce8ff1c`, [passed MSVC CI](https://github.com/flamewing/mdcomp/actions/runs/40598693843). The other three workflows exposed the following blockers before their tests ran; fail-fast cancellation of sibling matrix jobs is not an additional test result.
 

@@ -1,5 +1,7 @@
 # CI, snapshots, and releases
 
+Current baseline status: all nine CI workflows pass at `1d9f210`; see [Baseline gate closed](#baseline-gate-closed) for run links and qualification scope. The testing-framework gate is closed and the buffer refactor is unblocked. Historical limitations below are retained at their original checkpoints; publication remains separately qualified.
+
 The workflow structure follows the pinned ASL reference under `tests/third_party/asl/.github`: explicit permissions, pinned actions, independent matrix failures, bounded execution, complete failure artifacts, native architecture coverage, and publishing owned drafts only after all required packages are ready. Dependabot groups action-pin updates weekly. Compiler/test caches do not replace pinned source inputs.
 
 ## Continuous integration
@@ -41,6 +43,8 @@ The local validation of this update includes the passing 134-case Windows native
 
 ## First expanded-matrix results
 
+This section retains the first failures, fixes, and local checks as implementation history. Pending-confirmation statements below are superseded by [Baseline gate closed](#baseline-gate-closed).
+
 At `b1b21e8`, UCRT64, Linux GCC x86-64/ARM64, and Linux Clang x86-64 with ASan/UBSan passed remotely. Android, Emscripten, and workflow validation also passed. The following failures remain recorded rather than treated as successful qualification:
 
 | Run | Cause and fix |
@@ -54,4 +58,24 @@ The first local MSVC Win32 qualification additionally exposed optimized 128-bit 
 
 In the [MSVC follow-up run](https://github.com/flamewing/mdcomp/actions/runs/40609803628), all three Release jobs passed; all three Debug jobs failed. The assembly machine setup waited on a Debug CRT assertion because the module-header comparison formed its iterator range from two distinct string literals. Both endpoints now come from one array, and Debug CRT assertions go to stderr instead of a modal dialog. The installed-package test now generates only the configuration it installed, avoiding vcpkg's Release mappings for uninstalled configurations in a Debug-only stage. The module wire cross-product passes locally in roughly 34–37 seconds in Win32 Debug; it is now tagged `slow`, and slow codec cases get a 180-second CTest limit while small codec cases retain 30 seconds. Test assertions and emulator execution budgets are unchanged.
 
-After these fixes, local MSVC 19.44 Win32 Debug and Release each pass all 134 tests. MSVC x64 Debug passes all 136 tests, including the optional stress sweep and published-binary comparison. Both Debug runs execute all eight assembly groups and the installed-package consumer check. Updated remote CI results remain pending.
+After these fixes, local MSVC 19.44 Win32 Debug and Release each pass all 134 tests. MSVC x64 Debug passes all 136 tests, including the optional stress sweep and published-binary comparison. Both Debug runs execute all eight assembly groups and the installed-package consumer check. Remote confirmation was pending at this checkpoint and is now recorded below.
+
+## Baseline gate closed
+
+Verified on 2026-11-07: all nine CI workflows completed successfully for refactor commit `1d9f2104e65c291020367958b21807215284c19d`, triggered on 2026-11-06. Every native matrix job passed, including both macOS architectures, Linux Clang ARM64, FreeBSD, OmniOS, and all six MSVC configurations. These runs confirm the fixes described above and close the testing framework's remote baseline gate.
+
+| Workflow | Qualified scope | Result |
+| --- | --- | --- |
+| [ci-workflows](https://github.com/flamewing/mdcomp/actions/runs/42298184198) | Workflow/tooling validation | Success |
+| [ci-windows-mingw](https://github.com/flamewing/mdcomp/actions/runs/42298184117) | UCRT64 native job | Success |
+| [ci-linux](https://github.com/flamewing/mdcomp/actions/runs/42298184111) | Five native jobs: GCC x86-64/ARM64, Makefiles, Clang ARM64, and Clang x86-64 ASan/UBSan | Success |
+| [ci-android](https://github.com/flamewing/mdcomp/actions/runs/42298184083) | NDK ARM64/API 24 cross build | Success |
+| [ci-windows-msvc](https://github.com/flamewing/mdcomp/actions/runs/42298184037) | All six jobs: VS2022 Win32/x64 and latest VS x64, Debug/Release | Success |
+| [ci-macos](https://github.com/flamewing/mdcomp/actions/runs/42298183947) | Intel and Apple Silicon native jobs | Success |
+| [ci-omnios](https://github.com/flamewing/mdcomp/actions/runs/42298183875) | Native VM job | Success |
+| [ci-emscripten](https://github.com/flamewing/mdcomp/actions/runs/42298183874) | Cross build and ten CLI round trips under Node | Success |
+| [ci-freebsd](https://github.com/flamewing/mdcomp/actions/runs/42298183863) | Native VM job | Success |
+
+The optional manual coverage job was skipped in this push run; the scheduled/manual stress sweep was not enabled. Their local evidence remains recorded separately. Android is a cross-build check, and Emscripten executes CLI checks under Node; neither claims native emulator-suite execution. These CI passes do not establish snapshot/stable publication, VirusTotal scans, or real-hardware behavior.
+
+The buffer refactor is unblocked. Codec implementation's testing-framework prerequisite is satisfied, while its buffer prerequisites remain outstanding. Historical counts above belong to their checkpoints; the current normal suite has 126 CTest entries on 128-bit-capable configurations, plus eight assembly groups and one entry each for optional stress and binary comparison.
